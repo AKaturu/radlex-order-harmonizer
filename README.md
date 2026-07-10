@@ -7,7 +7,9 @@
 
 **Map local radiology procedure names to standardized RadLex Playbook identifiers.**
 
-![radlex-order-harmonizer demo](docs/assets/demo.gif)
+[![radlex-order-harmonizer demo](docs/assets/demo.gif)](https://cdn.jsdelivr.net/gh/AKaturu/radlex-order-harmonizer@main/docs/assets/demo.mp4)
+
+[Play the full demo video](https://cdn.jsdelivr.net/gh/AKaturu/radlex-order-harmonizer@main/docs/assets/demo.mp4)
 
 Hospitals often have local procedure names that drift from standard terminology. This makes analytics, protocol review, migration, and cross-site reporting harder. This project creates transparent RadLex Playbook candidate mappings that can be reviewed by radiology operations, informatics, and quality teams.
 
