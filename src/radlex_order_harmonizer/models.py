@@ -138,10 +138,27 @@ class HarmonizationReport:
 RADLEX_CSV_URL = "https://api3.rsna.org/radlex/v1/createCsv?csvType=new"
 
 KNOWN_MODALITIES: set[str] = {
-    "CT", "MR", "XR", "US", "NM", "PT", "XA", "MAMMOGRAPHY",
-    "RADIO-FLUOROSCOPY", "RADIOLOGY PROCEDURE", "OT",
-    "NM&CT", "PT&CT", "US&FL", "US&RF", "XR&RF", "CR",
-    "RF", "MAMMO", "DXA", "PET",
+    "CT",
+    "MR",
+    "XR",
+    "US",
+    "NM",
+    "PT",
+    "XA",
+    "MAMMOGRAPHY",
+    "RADIO-FLUOROSCOPY",
+    "RADIOLOGY PROCEDURE",
+    "OT",
+    "NM&CT",
+    "PT&CT",
+    "US&FL",
+    "US&RF",
+    "XR&RF",
+    "CR",
+    "RF",
+    "MAMMO",
+    "DXA",
+    "PET",
 }
 LATERALITY_TERMS: dict[str, str] = {
     "left": "left",

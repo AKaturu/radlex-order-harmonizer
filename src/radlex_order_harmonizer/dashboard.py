@@ -17,9 +17,7 @@ st.set_page_config(
 )
 
 st.title("RadLex Order Harmonizer")
-st.markdown(
-    "Map local radiology procedure names to standardized RadLex Playbook identifiers."
-)
+st.markdown("Map local radiology procedure names to standardized RadLex Playbook identifiers.")
 
 
 @st.cache_data
@@ -77,9 +75,7 @@ if "results_df" in st.session_state:
             "audit_notes": st.column_config.TextColumn("Audit Notes"),
         },
         disabled=[
-            column
-            for column in results_df.columns
-            if column not in {"adjudication", "audit_notes"}
+            column for column in results_df.columns if column not in {"adjudication", "audit_notes"}
         ],
         hide_index=True,
         use_container_width=True,

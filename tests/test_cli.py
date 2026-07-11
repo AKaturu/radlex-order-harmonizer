@@ -61,9 +61,7 @@ def test_match_and_adjudicate_commands_preserve_review_boundary(
 ) -> None:
     monkeypatch.setattr(cli, "load_radlex", lambda **_kwargs: [_entry()])
     source = tmp_path / "orders.csv"
-    pd.DataFrame({"local_name": ["CT Abd w/wo", "CT Abd w/wo"]}).to_csv(
-        source, index=False
-    )
+    pd.DataFrame({"local_name": ["CT Abd w/wo", "CT Abd w/wo"]}).to_csv(source, index=False)
     match_output = tmp_path / "match"
 
     matched = runner.invoke(

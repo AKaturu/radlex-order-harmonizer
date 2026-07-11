@@ -39,9 +39,7 @@ def results_to_dataframe(results: list[MatchResult]) -> pd.DataFrame:
                 "selected_rpid_long_name": r.selected.long_name if r.selected else "",
                 "selected_score": r.selected_score or 0.0,
                 "selected_strategy": r.selected_strategy or "",
-                "candidate_rpids": "; ".join(
-                    f"{c.entry.rpid}={c.score:.2f}" for c in r.candidates
-                ),
+                "candidate_rpids": "; ".join(f"{c.entry.rpid}={c.score:.2f}" for c in r.candidates),
                 "adjudication": r.adjudication.value,
                 "audit_notes": r.audit_notes or "",
             }
@@ -111,12 +109,8 @@ def export_audit_trail(
 
 def build_report(results: list[MatchResult]) -> HarmonizationReport:
     total = len(results)
-    mapped = sum(
-        1 for r in results if r.adjudication == AdjudicationStatus.ACCEPTED
-    )
-    pending = sum(
-        1 for r in results if r.adjudication == AdjudicationStatus.PENDING
-    )
+    mapped = sum(1 for r in results if r.adjudication == AdjudicationStatus.ACCEPTED)
+    pending = sum(1 for r in results if r.adjudication == AdjudicationStatus.PENDING)
     unmapped = total - mapped - pending
     return HarmonizationReport(
         results=results,

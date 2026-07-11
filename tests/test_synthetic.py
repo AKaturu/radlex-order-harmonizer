@@ -48,8 +48,20 @@ def _make_entry(
 def test_generate_synthetic_names_returns_correct_count():
     entries = [
         _make_entry(rpid="RPID1"),
-        _make_entry(rpid="RPID2", short_name="MR Brain wo", long_name="MR Brain wo IV Contrast", modality="MR", body_region="HEAD"),
-        _make_entry(rpid="RPID3", short_name="XR Chest", long_name="XR Chest 2 Views", modality="XR", body_region="CHEST"),
+        _make_entry(
+            rpid="RPID2",
+            short_name="MR Brain wo",
+            long_name="MR Brain wo IV Contrast",
+            modality="MR",
+            body_region="HEAD",
+        ),
+        _make_entry(
+            rpid="RPID3",
+            short_name="XR Chest",
+            long_name="XR Chest 2 Views",
+            modality="XR",
+            body_region="CHEST",
+        ),
     ]
     names = generate_synthetic_names(entries, n=10, seed=42)
     assert len(names) == 10
@@ -85,4 +97,10 @@ def test_write_synthetic_csv_returns_dataframe(tmp_path):
     output = str(tmp_path / "test_synthetic.csv")
     df = write_synthetic_csv(entries, output, n=5, seed=42)
     assert len(df) == 5
-    assert list(df.columns) == ["local_name", "true_rpid", "true_short_name", "true_modality", "true_body_region"]
+    assert list(df.columns) == [
+        "local_name",
+        "true_rpid",
+        "true_short_name",
+        "true_modality",
+        "true_body_region",
+    ]

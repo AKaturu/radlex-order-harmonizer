@@ -15,9 +15,9 @@ def generate_synthetic_names(
 ) -> list[dict]:
     rng = random.Random(seed)
     valid_entries = [
-        e for e in entries
-        if e.playbook_type == "RADIOLOGY ORDERABLE"
-        and (e.short_name or e.long_name)
+        e
+        for e in entries
+        if e.playbook_type == "RADIOLOGY ORDERABLE" and (e.short_name or e.long_name)
     ]
     if not valid_entries:
         valid_entries = [e for e in entries if e.short_name or e.long_name]
