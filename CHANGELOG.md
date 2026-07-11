@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added a distribution-metadata contract test to prevent package-version drift.
 ### Fixed
 - Keep algorithmic `suggested_*` candidates separate from adjudicated `selected_*` mappings
 - Keep the dashboard CSV download control available after Streamlit reruns
