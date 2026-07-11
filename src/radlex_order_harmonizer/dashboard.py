@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
-from .data_loader import load_radlex
-from .matcher import batch_match
-from .models import AdjudicationStatus
-from .reporter import finalize_adjudications, results_to_dataframe
+from radlex_order_harmonizer.data_loader import load_radlex
+from radlex_order_harmonizer.matcher import batch_match
+from radlex_order_harmonizer.models import AdjudicationStatus
+from radlex_order_harmonizer.reporter import finalize_adjudications, results_to_dataframe
 
 st.set_page_config(
     page_title="RadLex Order Harmonizer",
@@ -20,12 +23,17 @@ st.markdown(
 
 
 @st.cache_data
-def get_radlex_entries():
+def get_radlex_entries(cache_dir: str | None):
     with st.spinner("Downloading RadLex Playbook..."):
-        return load_radlex()
+        return load_radlex(cache_dir=Path(cache_dir).expanduser() if cache_dir else None)
 
 
-entries = get_radlex_entries()
+try:
+    entries = get_radlex_entries(os.environ.get("RADLEX_CACHE_DIR"))
+except (OSError, RuntimeError, UnicodeError, ValueError) as exc:
+    st.error(f"Unable to load the RadLex Playbook: {exc}")
+    st.info("Download the accepted Playbook CSV and place it in the configured cache directory.")
+    st.stop()
 st.sidebar.success(f"Loaded {len(entries)} RadLex entries")
 
 uploaded_file = st.sidebar.file_uploader(
