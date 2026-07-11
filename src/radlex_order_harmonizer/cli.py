@@ -13,7 +13,7 @@ from rich.table import Table
 from .data_loader import load_radlex
 from .matcher import batch_match
 from .models import AdjudicationStatus, HarmonizationReport
-from .reporter import build_report, results_to_dataframe
+from .reporter import build_report, finalize_adjudications, results_to_dataframe
 from .synthetic_data import write_synthetic_csv
 
 app = typer.Typer(
@@ -26,17 +26,11 @@ console = Console()
 
 @app.command()
 def demo(
-    output: Annotated[Path, typer.Option(help="Output directory.")] = Path(
-        "outputs/demo"
-    ),
+    output: Annotated[Path, typer.Option(help="Output directory.")] = Path("outputs/demo"),
     n: Annotated[int, typer.Option(help="Number of synthetic procedures.")] = 50,
     seed: Annotated[int, typer.Option(help="Random seed.")] = 42,
-    noise_rate: Annotated[
-        float, typer.Option(help="Fraction of names with noise.")
-    ] = 0.2,
-    max_candidates: Annotated[
-        int, typer.Option(help="Max candidates per match.")
-    ] = 5,
+    noise_rate: Annotated[float, typer.Option(help="Fraction of names with noise.")] = 0.2,
+    max_candidates: Annotated[int, typer.Option(help="Max candidates per match.")] = 5,
     force_refresh: Annotated[
         bool, typer.Option("--force-refresh", help="Re-download RadLex CSV.")
     ] = False,
@@ -63,10 +57,10 @@ def demo(
     console.print(f"[green]Wrote matching results:[/green] {results_path}")
 
     true_df = pd.read_csv(csv_path)
-    merged = results_df[["local_name", "selected_rpid"]].merge(
+    merged = results_df[["local_name", "suggested_rpid"]].merge(
         true_df[["local_name", "true_rpid"]], on="local_name", how="inner"
     )
-    correct = (merged["selected_rpid"] == merged["true_rpid"]).sum()
+    correct = (merged["suggested_rpid"] == merged["true_rpid"]).sum()
     accuracy = correct / len(merged) if len(merged) > 0 else 0
     console.print(f"[bold]Top-1 accuracy:[/bold] {accuracy:.1%} ({correct}/{len(merged)})")
 
@@ -79,19 +73,11 @@ def match(
     csv: Annotated[Path, typer.Option("--csv", help="CSV of local procedure names.")],
     name_column: Annotated[
         str,
-        typer.Option(
-            "--name-column", help="Column containing procedure names."
-        ),
+        typer.Option("--name-column", help="Column containing procedure names."),
     ] = "local_name",
-    output: Annotated[Path, typer.Option(help="Output directory.")] = Path(
-        "outputs/match"
-    ),
-    max_candidates: Annotated[
-        int, typer.Option(help="Max candidates per match.")
-    ] = 5,
-    min_score: Annotated[
-        float, typer.Option(help="Min match score (0-1).")
-    ] = 0.3,
+    output: Annotated[Path, typer.Option(help="Output directory.")] = Path("outputs/match"),
+    max_candidates: Annotated[int, typer.Option(help="Max candidates per match.")] = 5,
+    min_score: Annotated[float, typer.Option(help="Min match score (0-1).")] = 0.3,
     force_refresh: Annotated[
         bool, typer.Option("--force-refresh", help="Re-download RadLex CSV.")
     ] = False,
@@ -102,8 +88,7 @@ def match(
     df = pd.read_csv(csv)
     if name_column not in df.columns:
         console.print(
-            f"[red]Column '{name_column}' not found in CSV. "
-            f"Available: {list(df.columns)}[/red]"
+            f"[red]Column '{name_column}' not found in CSV. Available: {list(df.columns)}[/red]"
         )
         raise typer.Exit(code=1)
 
@@ -138,13 +123,9 @@ def adjudicate(
     ] = "accept",
     notes_column: Annotated[
         str,
-        typer.Option(
-            "--notes-column", help="Column with optional audit notes."
-        ),
+        typer.Option("--notes-column", help="Column with optional audit notes."),
     ] = "audit_notes",
-    output: Annotated[Path, typer.Option(help="Output directory.")] = Path(
-        "outputs/adjudicate"
-    ),
+    output: Annotated[Path, typer.Option(help="Output directory.")] = Path("outputs/adjudicate"),
 ) -> None:
     """Apply human adjudication from a CSV."""
     output.mkdir(parents=True, exist_ok=True)
@@ -152,8 +133,7 @@ def adjudicate(
     df = pd.read_csv(csv)
     if accept_column not in df.columns:
         console.print(
-            f"[red]Column '{accept_column}' not found. "
-            f"Available: {list(df.columns)}[/red]"
+            f"[red]Column '{accept_column}' not found. Available: {list(df.columns)}[/red]"
         )
         raise typer.Exit(code=1)
 
@@ -166,6 +146,12 @@ def adjudicate(
     )
     if notes_column in df.columns:
         df["audit_notes"] = df[notes_column].fillna("")
+
+    try:
+        df = finalize_adjudications(df)
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
 
     output_path = output / "adjudicated_results.csv"
     df.to_csv(output_path, index=False)

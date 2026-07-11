@@ -86,6 +86,10 @@ class MatchResult:
     local_name: str
     normalized: NormalizedProcedure
     candidates: list[CandidateMatch] = field(default_factory=list)
+    suggested: RadLexEntry | None = None
+    suggested_rpid: str | None = None
+    suggested_score: float | None = None
+    suggested_strategy: str | None = None
     selected: RadLexEntry | None = None
     adjudication: AdjudicationStatus = AdjudicationStatus.PENDING
     selected_rpid: str | None = None
@@ -100,6 +104,22 @@ class MatchResult:
     @property
     def is_mapped(self) -> bool:
         return self.adjudication == AdjudicationStatus.ACCEPTED and self.selected is not None
+
+    def accept_suggestion(self) -> None:
+        if self.suggested is None:
+            raise ValueError("Cannot accept a result without a suggested candidate")
+        self.selected = self.suggested
+        self.selected_rpid = self.suggested_rpid
+        self.selected_score = self.suggested_score
+        self.selected_strategy = self.suggested_strategy
+        self.adjudication = AdjudicationStatus.ACCEPTED
+
+    def reject_suggestion(self) -> None:
+        self.selected = None
+        self.selected_rpid = None
+        self.selected_score = None
+        self.selected_strategy = None
+        self.adjudication = AdjudicationStatus.REJECTED
 
 
 @dataclass
@@ -118,10 +138,27 @@ class HarmonizationReport:
 RADLEX_CSV_URL = "https://api3.rsna.org/radlex/v1/createCsv?csvType=new"
 
 KNOWN_MODALITIES: set[str] = {
-    "CT", "MR", "XR", "US", "NM", "PT", "XA", "MAMMOGRAPHY",
-    "RADIO-FLUOROSCOPY", "RADIOLOGY PROCEDURE", "OT",
-    "NM&CT", "PT&CT", "US&FL", "US&RF", "XR&RF", "CR",
-    "RF", "MAMMO", "DXA", "PET",
+    "CT",
+    "MR",
+    "XR",
+    "US",
+    "NM",
+    "PT",
+    "XA",
+    "MAMMOGRAPHY",
+    "RADIO-FLUOROSCOPY",
+    "RADIOLOGY PROCEDURE",
+    "OT",
+    "NM&CT",
+    "PT&CT",
+    "US&FL",
+    "US&RF",
+    "XR&RF",
+    "CR",
+    "RF",
+    "MAMMO",
+    "DXA",
+    "PET",
 }
 LATERALITY_TERMS: dict[str, str] = {
     "left": "left",

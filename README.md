@@ -47,6 +47,28 @@ radlex-harmonize serve
 
 RadLex Playbook is provided by the [Radiological Society of North America (RSNA)](https://www.rsna.org/practice-tools/data-tools-and-standards/radlex-radiology-lexicon). This tool downloads the complete Playbook CSV from `https://api3.rsna.org/radlex/v1/createCsv?csvType=new`. Review the [RadLex License](http://www.rsna.org/uploadedFiles/RSNA/Content/Informatics/RadLex_License_Agreement_and_Terms_of_Use_V2_Final.pdf) before redistributing derived data.
 
+## Input CSV Format
+
+The `match` command requires one text column, named `local_name` by default:
+
+```csv
+local_name
+CT Abdomen with and without contrast
+MR brain without contrast
+Chest x-ray two views
+```
+
+Use `--name-column` when the source column has a different name. Match output
+uses `suggested_*` fields for the algorithm's top candidate. All `selected_*`
+fields remain empty while `adjudication` is `pending`; the `adjudicate` command
+copies the suggestion into `selected_*` only when the review column is true.
+
+```bash
+radlex-harmonize match --csv local_orders.csv --output outputs/match
+# Add an accept column to matching_results.csv, then:
+radlex-harmonize adjudicate --csv matching_results.csv --output outputs/adjudicated
+```
+
 ## Limitations
 
 - This tool is intended for terminology review, research, and quality improvement workflows
@@ -64,7 +86,7 @@ Download the current Windows, macOS, or Linux archive from the [Releases page](h
 |---|---|
 | Release steps | [docs/release.md](docs/release.md) |
 | Demo media generation | [docs/demo-media.md](docs/demo-media.md) |
-| Input CSV format and output fields | [README.md](README.md) (Input CSV Format section) |
+| Input CSV format and output fields | [Input CSV Format](#input-csv-format) |
 | Contribution guide | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Security reporting | [SECURITY.md](SECURITY.md) |
 

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,9 +7,10 @@ name = "radlex-order-harmonizer"
 version = "0.1.0"
 description = "Map local radiology procedure names to standardized RadLex Playbook identifiers."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
-authors = [{ name = "Abhinav Katuru" }]
+authors = [{ name = "Abinav Katuru" }]
 keywords = [
     "radiology",
     "radlex",
@@ -20,10 +21,10 @@ keywords = [
     "quality-improvement",
 ]
 classifiers = [
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Intended Audience :: Healthcare Industry",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Medical Science Apps.",
@@ -36,7 +37,6 @@ dependencies = [
     "pydantic>=2.6",
     "rapidfuzz>=3.6",
     "httpx>=0.27",
-    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
@@ -53,7 +53,6 @@ dev = [
     "ruff>=0.4",
     "mypy>=1.10",
     "pandas-stubs",
-    "types-PyYAML",
     "streamlit>=1.36",
 ]
 
@@ -65,6 +64,9 @@ Homepage = "https://github.com/AKaturu/radlex-order-harmonizer"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+radlex_order_harmonizer = ["py.typed"]
 
 [tool.ruff]
 line-length = 100
@@ -84,7 +86,6 @@ quote-style = "double"
 [tool.mypy]
 python_version = "3.12"
 strict = false
-ignore_missing_imports = true
 warn_unused_ignores = true
 warn_redundant_casts = true
 no_implicit_optional = true

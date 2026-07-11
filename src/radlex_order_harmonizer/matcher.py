@@ -74,19 +74,17 @@ def find_matches(
         best_strategy = max(scores, key=lambda x: x[0])[1] if scores else MatchStrategy.FUZZY
 
         if best_score >= min_score:
-            candidates.append(
-                CandidateMatch(entry=entry, score=best_score, strategy=best_strategy)
-            )
+            candidates.append(CandidateMatch(entry=entry, score=best_score, strategy=best_strategy))
 
     candidates.sort(key=lambda c: c.score, reverse=True)
     result.candidates = candidates[:max_candidates]
 
     if candidates:
         best = candidates[0]
-        result.selected = best.entry
-        result.selected_rpid = best.entry.rpid
-        result.selected_score = best.score
-        result.selected_strategy = best.strategy.value
+        result.suggested = best.entry
+        result.suggested_rpid = best.entry.rpid
+        result.suggested_score = best.score
+        result.suggested_strategy = best.strategy.value
 
     return result
 
@@ -97,6 +95,4 @@ def batch_match(
     max_candidates: int = 5,
     min_score: float = 0.3,
 ) -> list[MatchResult]:
-    return [
-        find_matches(name, entries, max_candidates, min_score) for name in local_names
-    ]
+    return [find_matches(name, entries, max_candidates, min_score) for name in local_names]
