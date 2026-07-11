@@ -14,6 +14,7 @@ from radlex_order_harmonizer.reporter import (
     build_report,
     export_audit_trail,
     export_csv,
+    finalize_adjudications,
     results_to_dataframe,
 )
 
@@ -67,6 +68,44 @@ def test_results_to_dataframe_has_correct_columns():
     assert "selected_rpid" in df.columns
     assert "selected_score" in df.columns
     assert df.iloc[0]["selected_rpid"] == "RPID1"
+
+
+def test_pending_match_exports_suggestion_without_selection():
+    entry = _make_entry()
+    result = MatchResult(
+        local_name="CT Abdomen",
+        normalized=normalize_procedure("CT Abdomen"),
+        candidates=[CandidateMatch(entry=entry, score=0.95, strategy=MatchStrategy.FUZZY)],
+        suggested=entry,
+        suggested_rpid=entry.rpid,
+        suggested_score=0.95,
+        suggested_strategy="fuzzy",
+    )
+
+    df = results_to_dataframe([result])
+
+    assert df.iloc[0]["suggested_rpid"] == "RPID1"
+    assert df.iloc[0]["selected_rpid"] == ""
+    assert df.iloc[0]["adjudication"] == "pending"
+
+
+def test_finalize_adjudications_promotes_only_accepted_suggestions():
+    frame = __import__("pandas").DataFrame(
+        {
+            "suggested_rpid": ["RPID1", "RPID2"],
+            "suggested_rpid_short_name": ["One", "Two"],
+            "suggested_rpid_long_name": ["Long one", "Long two"],
+            "suggested_score": [0.9, 0.8],
+            "suggested_strategy": ["exact", "fuzzy"],
+            "adjudication": ["accepted", "rejected"],
+        }
+    )
+
+    finalized = finalize_adjudications(frame)
+
+    assert finalized.loc[0, "selected_rpid"] == "RPID1"
+    assert finalized.loc[0, "selected_score"] == 0.9
+    assert __import__("pandas").isna(finalized.loc[1, "selected_rpid"])
 
 
 def test_export_csv_writes_file(tmp_path: Path):

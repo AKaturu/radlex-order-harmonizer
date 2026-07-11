@@ -83,10 +83,10 @@ def find_matches(
 
     if candidates:
         best = candidates[0]
-        result.selected = best.entry
-        result.selected_rpid = best.entry.rpid
-        result.selected_score = best.score
-        result.selected_strategy = best.strategy.value
+        result.suggested = best.entry
+        result.suggested_rpid = best.entry.rpid
+        result.suggested_score = best.score
+        result.suggested_strategy = best.strategy.value
 
     return result
 

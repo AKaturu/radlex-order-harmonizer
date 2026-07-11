@@ -51,7 +51,9 @@ def test_exact_match_short_name():
     assert result.best_candidate is not None
     assert result.best_candidate.score == 1.0
     assert result.best_candidate.strategy == MatchStrategy.EXACT
-    assert result.selected_rpid == "RPID1"
+    assert result.suggested_rpid == "RPID1"
+    assert result.selected_rpid is None
+    assert result.selected is None
 
 
 def test_exact_match_long_name():
@@ -96,7 +98,8 @@ def test_multiple_candidates():
     ]
     result = find_matches("CT Abdomen with contrast", entries, max_candidates=2)
     assert len(result.candidates) <= 2
-    assert result.selected_rpid == "RPID2"
+    assert result.suggested_rpid == "RPID2"
+    assert result.selected_rpid is None
 
 
 def test_candidates_ordered_by_score():
@@ -121,3 +124,16 @@ def test_min_score_filters():
     entries = [_make_entry(short_name="CT Abd w/wo")]
     result = find_matches("XR Chest", entries, min_score=1.0)
     assert result.best_candidate is None
+
+
+def test_accept_and_reject_suggestion_are_explicit():
+    result = find_matches("CT Abd w/wo", [_make_entry()])
+
+    result.accept_suggestion()
+    assert result.selected_rpid == "RPID1"
+    assert result.is_mapped is True
+
+    result.reject_suggestion()
+    assert result.selected_rpid is None
+    assert result.selected is None
+    assert result.is_mapped is False

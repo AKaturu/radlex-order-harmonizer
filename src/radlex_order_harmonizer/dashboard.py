@@ -6,7 +6,7 @@ import streamlit as st
 from .data_loader import load_radlex
 from .matcher import batch_match
 from .models import AdjudicationStatus
-from .reporter import build_report, results_to_dataframe
+from .reporter import finalize_adjudications, results_to_dataframe
 
 st.set_page_config(
     page_title="RadLex Order Harmonizer",
@@ -51,21 +51,12 @@ if uploaded_file is not None:
             results = batch_match(local_names, entries, max_candidates, min_score)
             results_df = results_to_dataframe(results)
 
-        st.session_state["results"] = results
         st.session_state["results_df"] = results_df
 
 if "results_df" in st.session_state:
     results_df = st.session_state["results_df"]
-    results = st.session_state["results"]
-
-    report = build_report(results)
 
     col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Total", report.total)
-    col2.metric("Mapped", report.mapped)
-    col3.metric("Pending", report.pending)
-    col4.metric("Coverage", f"{report.coverage:.1%}")
-
     st.subheader("Match Results")
     edited_df = st.data_editor(
         results_df,
@@ -77,22 +68,35 @@ if "results_df" in st.session_state:
             ),
             "audit_notes": st.column_config.TextColumn("Audit Notes"),
         },
+        disabled=[
+            column
+            for column in results_df.columns
+            if column not in {"adjudication", "audit_notes"}
+        ],
         hide_index=True,
         use_container_width=True,
     )
 
-    if st.button("Export Adjudicated Results"):
-        csv_data = edited_df.to_csv(index=False)
-        st.download_button(
-            label="Download CSV",
-            data=csv_data,
-            file_name="adjudicated_results.csv",
-            mime="text/csv",
-        )
+    statuses = edited_df["adjudication"].astype(str).str.lower()
+    mapped = int((statuses == AdjudicationStatus.ACCEPTED.value).sum())
+    pending = int((statuses == AdjudicationStatus.PENDING.value).sum())
+    total = len(edited_df)
+    col1.metric("Total", total)
+    col2.metric("Mapped", mapped)
+    col3.metric("Pending", pending)
+    col4.metric("Coverage", f"{mapped / total if total else 0:.1%}")
+
+    finalized_df = finalize_adjudications(edited_df)
+    st.download_button(
+        label="Download Adjudicated CSV",
+        data=finalized_df.to_csv(index=False),
+        file_name="adjudicated_results.csv",
+        mime="text/csv",
+    )
 
     st.subheader("Distribution by Strategy")
-    strategy_counts = edited_df["selected_strategy"].value_counts()
+    strategy_counts = edited_df["suggested_strategy"].value_counts()
     st.bar_chart(strategy_counts)
 
     st.subheader("Score Distribution")
-    st.scatter_chart(edited_df, x=edited_df.index, y="selected_score")
+    st.scatter_chart(edited_df, x=edited_df.index, y="suggested_score")

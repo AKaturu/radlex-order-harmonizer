@@ -13,7 +13,7 @@ from rich.table import Table
 from .data_loader import load_radlex
 from .matcher import batch_match
 from .models import AdjudicationStatus, HarmonizationReport
-from .reporter import build_report, results_to_dataframe
+from .reporter import build_report, finalize_adjudications, results_to_dataframe
 from .synthetic_data import write_synthetic_csv
 
 app = typer.Typer(
@@ -63,10 +63,10 @@ def demo(
     console.print(f"[green]Wrote matching results:[/green] {results_path}")
 
     true_df = pd.read_csv(csv_path)
-    merged = results_df[["local_name", "selected_rpid"]].merge(
+    merged = results_df[["local_name", "suggested_rpid"]].merge(
         true_df[["local_name", "true_rpid"]], on="local_name", how="inner"
     )
-    correct = (merged["selected_rpid"] == merged["true_rpid"]).sum()
+    correct = (merged["suggested_rpid"] == merged["true_rpid"]).sum()
     accuracy = correct / len(merged) if len(merged) > 0 else 0
     console.print(f"[bold]Top-1 accuracy:[/bold] {accuracy:.1%} ({correct}/{len(merged)})")
 
@@ -166,6 +166,12 @@ def adjudicate(
     )
     if notes_column in df.columns:
         df["audit_notes"] = df[notes_column].fillna("")
+
+    try:
+        df = finalize_adjudications(df)
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
 
     output_path = output / "adjudicated_results.csv"
     df.to_csv(output_path, index=False)
